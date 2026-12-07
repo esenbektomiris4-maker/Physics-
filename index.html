@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHYSICS LAB — Университеттің виртуалды физика зертханасы</title>
+<meta name="description" content="PHYSICS LAB — Ом заңы бойынша интерактивті виртуалды зертханалық жұмыс, теория және тест.">
+<style>
+:root{
+  --navy:#0b1f3a; --navy2:#12335e; --blue:#1f6feb; --cyan:#22d3ee;
+  --gold:#f5b942; --bg:#f4f7fb; --card:#ffffff; --text:#1b2a3f; --muted:#5b6b82;
+  --ok:#16a34a; --bad:#dc2626; --line:#dbe3ef; --radius:16px;
+  --shadow:0 8px 28px rgba(11,31,58,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.container{width:min(1120px,92%);margin:0 auto}
+
+/* Header */
+header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(11,31,58,.95);backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;letter-spacing:1px;font-size:1.15rem}
+.logo .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-size:1.1rem}
+.logo span em{color:var(--gold);font-style:normal}
+nav ul{display:flex;gap:6px;list-style:none}
+nav a{display:block;padding:8px 14px;border-radius:10px;color:#cfdcf1;font-weight:600;font-size:.95rem;transition:.2s}
+nav a:hover,nav a.active{background:rgba(255,255,255,.12);color:#fff}
+.burger{display:none;background:none;border:0;color:#fff;font-size:1.8rem;line-height:1}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:140px 0 90px;background:radial-gradient(circle at 80% 20%,#1f6feb55,transparent 45%),linear-gradient(135deg,var(--navy),var(--navy2))}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,#000,transparent 90%)}
+.hero .container{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.badge{display:inline-block;background:rgba(245,185,66,.15);color:var(--gold);border:1px solid rgba(245,185,66,.4);padding:6px 14px;border-radius:999px;font-size:.85rem;font-weight:600;margin-bottom:18px}
+.hero h1{font-size:clamp(2.2rem,5.5vw,4rem);line-height:1.1;letter-spacing:2px;margin-bottom:12px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#c3d3ea;font-size:1.1rem;max-width:560px;margin-bottom:28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{border:0;padding:13px 24px;border-radius:12px;font-weight:700;font-size:1rem;transition:.2s;display:inline-block}
+.btn-primary{background:linear-gradient(135deg,var(--gold),#ffd27a);color:#2a1d00}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(245,185,66,.4)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-ghost:hover{background:rgba(255,255,255,.2)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:#1858c0}
+.btn-light{background:#eaf0fa;color:var(--navy2)}
+.btn-light:hover{background:#dbe6f7}
+.hero-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:28px;text-align:center}
+.hero-card .big{font-size:3rem;font-weight:800;color:var(--cyan);letter-spacing:2px}
+.hero-card small{color:#b6c8e3;display:block;margin-top:6px}
+.stats{display:flex;gap:14px;margin-top:18px}
+.stats div{flex:1;background:rgba(255,255,255,.08);border-radius:12px;padding:12px 6px}
+.stats b{display:block;font-size:1.4rem;color:var(--gold)}
+.stats span{font-size:.8rem;color:#b6c8e3}
+
+/* Sections */
+section{padding:72px 0}
+.sec-head{text-align:center;margin-bottom:38px}
+.sec-head h2{font-size:clamp(1.6rem,3.5vw,2.3rem);color:var(--navy)}
+.sec-head h2::after{content:"";display:block;width:64px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--cyan));margin:10px auto 0}
+.sec-head p{color:var(--muted);margin-top:10px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.feature .ic{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#e5efff,#d3f5fb);display:grid;place-items:center;font-size:1.6rem;margin-bottom:12px}
+.feature h3{color:var(--navy);margin-bottom:6px}
+.feature p{color:var(--muted);font-size:.95rem}
+
+/* Lab */
+.lab{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+.lab h3{color:var(--navy);margin-bottom:14px;font-size:1.1rem}
+#circuit{width:100%;height:auto;display:block;background:linear-gradient(180deg,#f8fbff,#eef4fc);border-radius:14px;border:1px solid var(--line)}
+.ctrl{margin-bottom:20px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:700;color:var(--navy);margin-bottom:8px}
+.ctrl label span{color:var(--blue)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:10px;background:linear-gradient(90deg,var(--blue),var(--cyan));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--navy2);box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--navy2);cursor:pointer}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.readout{background:var(--bg);border-radius:12px;padding:12px 6px;text-align:center;border:1px solid var(--line)}
+.readout small{color:var(--muted);display:block;font-size:.78rem}
+.readout b{font-size:1.25rem;color:var(--navy)}
+.readout.main{background:linear-gradient(135deg,var(--navy),var(--navy2));border:0}
+.readout.main small{color:#b6c8e3}
+.readout.main b{color:var(--gold)}
+.formula-live{background:#fff8e6;border-left:5px solid var(--gold);padding:12px 14px;border-radius:10px;font-weight:600;margin-bottom:16px;word-break:break-word}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions .btn{padding:11px 16px;font-size:.92rem}
+.lab-bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin-top:22px}
+#chart{width:100%;height:320px;display:block}
+.tbl-wrap{max-height:320px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:var(--navy);color:#fff;position:sticky;top:0}
+tr:nth-child(even) td{background:#f6f9fd}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* Theory */
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.theory h3{color:var(--navy);margin-bottom:10px}
+.theory p,.theory li{color:#33445c}
+.theory ul{padding-left:20px}
+.formula{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:16px;text-align:center;font-size:1.6rem;font-weight:700;margin:12px 0;letter-spacing:1px}
+.formula small{display:block;font-size:.8rem;font-weight:400;color:#b6c8e3;letter-spacing:0;margin-top:4px}
+.formula.sm{font-size:1.15rem}
+.unit-table td:first-child{font-weight:700;color:var(--blue)}
+.note{background:#eaf6ff;border-left:5px solid var(--blue);padding:12px 14px;border-radius:10px;margin-top:12px;font-size:.95rem}
+
+/* Quiz */
+.quiz{max-width:760px;margin:0 auto}
+.progress{height:10px;background:#e1e9f5;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .4s}
+.q-meta{display:flex;justify-content:space-between;color:var(--muted);font-weight:600;margin-bottom:14px;font-size:.92rem}
+.q-text{font-size:1.25rem;font-weight:700;color:var(--navy);margin-bottom:18px}
+.options{display:grid;gap:10px}
+.opt{text-align:left;background:#f5f8fd;border:2px solid var(--line);padding:14px 16px;border-radius:12px;font-size:1rem;color:var(--text);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--blue);background:#eaf2ff}
+.opt.correct{background:#e7f8ee;border-color:var(--ok);color:#0b5b2b;font-weight:700}
+.opt.wrong{background:#fdeaea;border-color:var(--bad);color:#8a1414}
+.opt:disabled{cursor:default}
+.explain{margin-top:16px;padding:12px 14px;border-radius:10px;background:#f1f6ff;border-left:5px solid var(--blue);display:none}
+.q-nav{margin-top:18px;text-align:right}
+.q-nav .btn:disabled{opacity:.45;cursor:not-allowed}
+.result{text-align:center;display:none}
+.result .score{font-size:3.4rem;font-weight:800;color:var(--blue)}
+.result .msg{font-size:1.15rem;margin:8px 0 20px;color:var(--navy)}
+.stars{font-size:2rem;margin-bottom:6px}
+
+/* Footer */
+footer{background:var(--navy);color:#9fb4d3;text-align:center;padding:28px 0;font-size:.92rem}
+footer b{color:#fff}
+
+/* Responsive */
+@media (max-width:900px){
+  .hero .container,.lab,.lab-bottom{grid-template-columns:1fr}
+  .hero{padding:110px 0 60px}
+}
+@media (max-width:760px){
+  .burger{display:block}
+  nav{position:absolute;top:64px;left:0;right:0;background:var(--navy);max-height:0;overflow:hidden;transition:max-height .3s}
+  nav.open{max-height:360px;box-shadow:0 12px 20px rgba(0,0,0,.3)}
+  nav ul{flex-direction:column;padding:10px 4%}
+  section{padding:52px 0}
+  .readouts{grid-template-columns:1fr 1fr 1fr}
+  .readout b{font-size:1.05rem}
+  #chart{height:260px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#home" class="logo"><div class="dot">⚡</div><span>PHYSICS <em>LAB</em></span></a>
+    <button class="burger" id="burger" aria-label="Мәзір">☰</button>
+    <nav id="menu">
+      <ul>
+        <li><a href="#home">Басты бет</a></li>
+        <li><a href="#lab">Зертхана</a></li>
+        <li><a href="#theory">Теория</a></li>
+        <li><a href="#quiz">Тест</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ГЛАВНАЯ -->
+<main id="home">
+  <div class="hero">
+    <div class="container">
+      <div>
+        <span class="badge">🎓 Университеттің виртуалды зертханасы</span>
+        <h1>PHYSICS <em>LAB</em></h1>
+        <p>Виртуалды физика зертханасы: электр тізбегін құрастырыңыз, кернеу мен кедергіні өзгертіңіз, Ом заңын тәжірибе жүзінде тексеріңіз.</p>
+        <div class="btns">
+          <a href="#lab" class="btn btn-primary">🔬 Зертханаға кіру</a>
+          <a href="#theory" class="btn btn-ghost">📖 Теория</a>
+          <a href="#quiz" class="btn btn-ghost">📝 Тест тапсыру</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="big">I = U / R</div>
+        <small>Тізбек бөлігі үшін Ом заңы</small>
+        <div class="stats">
+          <div><b>1</b><span>зертханалық жұмыс</span></div>
+          <div><b>5</b><span>тест сұрағы</span></div>
+          <div><b>∞</b><span>тәжірибе</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="sec-head"><h2>Платформа мүмкіндіктері</h2><p>Физиканы көру, өзгерту және түсіну арқылы үйреніңіз</p></div>
+      <div class="features">
+        <div class="card feature"><div class="ic">🔋</div><h3>Интерактивті тізбек</h3><p>Батарея, резистор және амперметрден тұратын тізбектегі ток қозғалысын көріңіз.</p></div>
+        <div class="card feature"><div class="ic">🎚️</div><h3>Ползунок арқылы басқару</h3><p>Кернеу мен кедергіні өзгертіп, ток күшінің өзгеруін нақты уақытта бақылаңыз.</p></div>
+        <div class="card feature"><div class="ic">📈</div><h3>Графиктер</h3><p>I(U) тәуелділігінің графигін құрып, өлшеу нәтижелерін кестеге жазыңыз.</p></div>
+        <div class="card feature"><div class="ic">🧠</div><h3>Білімді тексеру</h3><p>5 сұрақтан тұратын тест арқылы алған білімді бекітіңіз.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ЛАБОРАТОРИЯ -->
+<section id="lab" style="background:#eaf0f9">
+  <div class="container">
+    <div class="sec-head">
+      <h2>Зертханалық жұмыс: Ом заңы</h2>
+      <p>Мақсаты: тізбек бөлігіндегі ток күшінің кернеуге және кедергіге тәуелділігін зерттеу</p>
+    </div>
+
+    <div class="lab">
+      <div class="card">
+        <h3>⚡ Электр тізбегінің сұлбасы</h3>
+        <svg id="circuit" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Электр тізбегі">
+          <defs>
+            <linearGradient id="gBat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12335e"/><stop offset="1" stop-color="#1f6feb"/></linearGradient>
+          </defs>
+          <!-- сымдар -->
+          <path id="wire" d="M60,125 L60,50 L130,50 M270,50 L340,50 L340,95 M340,155 L340,200 L60,200 L60,165" fill="none" stroke="#3b4a63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- траектория тока (скрытая) -->
+          <path id="loop" d="M60,145 L60,50 L340,50 L340,200 L60,200 Z" fill="none" stroke="none"/>
+          <!-- батарея -->
+          <rect x="30" y="95" width="60" height="80" rx="10" fill="url(#gBat)"/>
+          <text x="60" y="125" text-anchor="middle" font-size="22" font-weight="800" fill="#f5b942">+</text>
+          <text x="60" y="158" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">−</text>
+          <text id="batText" x="60" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#12335e">U = 12 В</text>
+          <text x="60" y="86" text-anchor="middle" font-size="12" fill="#5b6b82">Батарея</text>
+          <!-- резистор -->
+          <rect id="resBody" x="130" y="30" width="140" height="40" rx="8" fill="#fde7c2" stroke="#b9770e" stroke-width="3"/>
+          <path d="M138,50 l10,-12 l14,24 l14,-24 l14,24 l14,-24 l14,24 l14,-24 l10,12" fill="none" stroke="#8a4b05" stroke-width="3" stroke-linejoin="round"/>
+          <text id="resText" x="200" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#8a4b05">R = 10 Ом</text>
+          <!-- амперметр -->
+          <circle cx="340" cy="125" r="34" fill="#fff" stroke="#16a34a" stroke-width="4"/>
+          <text x="340" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="#16a34a">A</text>
+          <text id="ammText" x="340" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#0b5b2b">1.20 А</text>
+          <text x="340" y="176" text-anchor="middle" font-size="12" fill="#5b6b82">Амперметр</text>
+          <!-- бағыт -->
+          <text x="200" y="222" text-anchor="middle" font-size="11" fill="#5b6b82">Ток бағыты: «+» → резистор → амперметр → «−»</text>
+          <g id="dots"></g>
+        </svg>
+      </div>
+
+      <div class="card">
+        <h3>🎛️ Басқару панелі</h3>
+        <div class="ctrl">
+          <label for="uRange">Кернеу U <span id="uVal">12.0 В</span></label>
+          <input type="range" id="uRange" min="0" max="24" step="0.5" value="12">
+        </div>
+        <div class="ctrl">
+          <label for="rRange">Кедергі R <span id="rVal">10 Ом</span></label>
+          <input type="range" id="rRange" min="1" max="100" step="1" value="10">
+        </div>
+        <div class="readouts">
+          <div class="readout"><small>Кернеу U</small><b id="rdU">12.0 В</b></div>
+          <div class="readout"><small>Кедергі R</small><b id="rdR">10 Ом</b></div>
+          <div class="readout main"><small>Ток күші I</small><b id="rdI">1.200 А</b></div>
+        </div>
+        <div class="formula-live" id="formulaLive">I = U / R = 12.0 / 10 = 1.200 А</div>
+        <div class="readouts" style="grid-template-columns:1fr">
+          <div class="readout"><small>Қуат P = U · I</small><b id="rdP">14.40 Вт</b></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-blue" id="btnRecord">➕ Өлшемді жазу</button>
+          <button class="btn btn-light" id="btnClear">🗑️ Тазалау</button>
+          <button class="btn btn-light" id="btnReset">↺ Бастапқы мән</button>
+          <button class="btn btn-light" id="btnAuto">▶ Автотәжірибе</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-bottom">
+      <div class="card">
+        <h3>📈 I(U) графигі</h3>
+        <canvas id="chart"></canvas>
+        <div class="legend">
+          <span><i style="background:#1f6feb"></i>Теориялық сызық (қазіргі R үшін)</span>
+          <span><i style="background:#f5b942"></i>Қазіргі нүкте</span>
+          <span><i style="background:#16a34a"></i>Жазылған өлшемдер</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📋 Өлшеу кестесі</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>№</th><th>U, В</th><th>R, Ом</th><th>I, А</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="empty" id="emptyMsg">Әзірге өлшем жоқ. «Өлшемді жазу» батырмасын басыңыз.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ТЕОРИЯ -->
+<section id="theory">
+  <div class="container">
+    <div class="sec-head"><h2>Теория және формулалар</h2><p>Ом заңының негізгі ұғымдары</p></div>
+    <div class="theory">
+      <div class="card">
+        <h3>📘 Ом заңы</h3>
+        <p>Тізбек бөлігіндегі ток күші осы бөліктің ұштарындағы кернеуге тура пропорционал және оның кедергісіне кері пропорционал.</p>
+        <div class="formula">I = U / R<small>Георг Ом, 1827 жыл</small></div>
+        <p>Осыдан: <b>U = I · R</b> және <b>R = U / I</b>.</p>
+      </div>
+      <div class="card">
+        <h3>📏 Шамалар мен бірліктер</h3>
+        <table class="unit-table">
+          <thead><tr><th>Шама</th><th>Таңба</th><th>Бірлігі</th></tr></thead>
+          <tbody>
+            <tr><td>Ток күші</td><td>I</td><td>Ампер (А)</td></tr>
+            <tr><td>Кернеу</td><td>U</td><td>Вольт (В)</td></tr>
+            <tr><td>Кедергі</td><td>R</td><td>Ом (Ом)</td></tr>
+            <tr><td>Қуат</td><td>P</td><td>Ватт (Вт)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>🔗 Тізбектей жалғау</h3>
+        <ul>
+          <li>Ток күші барлық бөлікте бірдей: I = I₁ = I₂</li>
+          <li>Жалпы кернеу қосылады: U = U₁ + U₂</li>
+          <li>Жалпы кедергі қосылады:</li>
+        </ul>
+        <div class="formula sm">R = R₁ + R₂</div>
+      </div>
+      <div class="card">
+        <h3>🔀 Параллель жалғау</h3>
+        <ul>
+          <li>Кернеу барлық тармақта бірдей: U = U₁ = U₂</li>
+          <li>Жалпы ток қосылады: I = I₁ + I₂</li>
+          <li>Кедергіге кері шама қосылады:</li>
+        </ul>
+        <div class="formula sm">1/R = 1/R₁ + 1/R₂</div>
+      </div>
+      <div class="card">
+        <h3>🔥 Ток қуаты</h3>
+        <p>Электр тогының қуаты кернеу мен ток күшінің көбейтіндісіне тең:</p>
+        <div class="formula sm">P = U · I = I² · R = U² / R</div>
+        <p>Резистор қыздырылған сайын, оның түсі зертханада қызғылт-қызылға ауысады.</p>
+      </div>
+      <div class="card">
+        <h3>🧪 Зертханалық жұмыстың мәні</h3>
+        <ul>
+          <li><b>R тұрақты</b>, U өседі → I сызықты өседі (график — түзу).</li>
+          <li><b>U тұрақты</b>, R өседі → I кемиді.</li>
+          <li>Графиктің көлбеулігі 1/R мәніне тең.</li>
+        </ul>
+        <div class="note">💡 Мысал: U = 12 В, R = 4 Ом болса, I = 12 / 4 = 3 А.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ТЕСТ -->
+<section id="quiz" style="background:#eaf0f9">
+  <div class="container">
+    <div class="sec-head"><h2>Интерактивті тест</h2><p>5 сұраққа жауап беріп, білімді тексеріңіз</p></div>
+    <div class="card quiz">
+      <div id="quizBox">
+        <div class="progress"><div id="bar"></div></div>
+        <div class="q-meta"><span id="qNum">1 / 5 сұрақ</span><span id="qScore">Ұпай: 0</span></div>
+        <div class="q-text" id="qText"></div>
+        <div class="options" id="qOpts"></div>
+        <div class="explain" id="qExp"></div>
+        <div class="q-nav"><button class="btn btn-blue" id="btnNext" disabled>Келесі →</button></div>
+      </div>
+      <div class="result" id="result">
+        <div class="stars" id="stars"></div>
+        <div class="score" id="finalScore"></div>
+        <div class="msg" id="finalMsg"></div>
+        <div class="btns" style="justify-content:center">
+          <button class="btn btn-blue" id="btnRestart">↺ Қайта тапсыру</button>
+          <a class="btn btn-light" href="#lab">🔬 Зертханаға оралу</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <b>PHYSICS LAB</b> — Университеттің виртуалды физика зертханасы<br>
+    © <span id="year"></span> Барлық құқықтар қорғалған · Оқу мақсатына арналған
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---------- Навигация ---------- */
+  var menu=document.getElementById('menu'),burger=document.getElementById('burger');
+  burger.addEventListener('click',function(){menu.classList.toggle('open');burger.textContent=menu.classList.contains('open')?'✕':'☰';});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){menu.classList.remove('open');burger.textContent='☰';});});
+  document.getElementById('year').textContent=new Date().getFullYear();
+
+  var links=[].slice.call(menu.querySelectorAll('a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){
+    var y=window.scrollY+120,cur=0;
+    sections.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===cur);});
+  }
+  window.addEventListener('scroll',onScroll);onScroll();
+
+  /* ---------- Лаборатория ---------- */
+  var uR=document.getElementById('uRange'),rR=document.getElementById('rRange');
+  var records=[],U=12,R=10,I=U/R;
+
+  function fmt(v,d){return v.toFixed(d).replace(/\.?0+$/,function(m){return d>0&&m==='.0'?'':m;});}
+  function f1(v){return v.toFixed(1);}
+  function f3(v){return v.toFixed(3);}
+
+  function update(){
+    U=parseFloat(uR.value);R=parseFloat(rR.value);I=U/R;var P=U*I;
+    document.getElementById('uVal').textContent=f1(U)+' В';
+    document.getElementById('rVal').textContent=R+' Ом';
+    document.getElementById('rdU').textContent=f1(U)+' В';
+    document.getElementById('rdR').textContent=R+' Ом';
+    document.getElementById('rdI').textContent=f3(I)+' А';
+    document.getElementById('rdP').textContent=P.toFixed(2)+' Вт';
+    document.getElementById('formulaLive').textContent='I = U / R = '+f1(U)+' / '+R+' = '+f3(I)+' А';
+    document.getElementById('batText').textContent='U = '+f1(U)+' В';
+    document.getElementById('resText').textContent='R = '+R+' Ом';
+    document.getElementById('ammText').textContent=I.toFixed(2)+' А';
+    // нагрев резистора
+    var t=Math.min(P/200,1);
+    var r=Math.round(253-(253-239)*t),g=Math.round(231-(231-68)*t),b=Math.round(194-(194-68)*t);
+    document.getElementById('resBody').setAttribute('fill','rgb('+r+','+g+','+b+')');
+    drawChart();
+  }
+
+  /* Анимация тока */
+  var loop=document.getElementById('loop'),dotsG=document.getElementById('dots');
+  var total=loop.getTotalLength(),N=16,dots=[],phase=0,last=performance.now();
+  for(var i=0;i<N;i++){
+    var c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r','5');c.setAttribute('fill','#f5b942');c.setAttribute('stroke','#b9770e');c.setAttribute('stroke-width','1.5');
+    dotsG.appendChild(c);dots.push(c);
+  }
+  function animate(now){
+    var dt=(now-last)/1000;last=now;
+    var speed=Math.min(30+I*28,260); // пиксель/с
+    if(I>0.0001)phase=(phase+speed*dt)%total;
+    for(var k=0;k<N;k++){
+      var p=loop.getPointAtLength((phase+k*total/N)%total);
+      dots[k].setAttribute('cx',p.x);dots[k].setAttribute('cy',p.y);
+      dots[k].setAttribute('opacity',I>0.0001?1:0.25);
+    }
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+
+  /* График */
+  var canvas=document.getElementById('chart'),ctx=canvas.getContext('2d');
+  function niceMax(v){
+    if(v<=0)return 1;
+    var e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;
+    var n=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;
+    return n*e;
+  }
+  function drawChart(){
+    var dpr=window.devicePixelRatio||1;
+    var w=canvas.clientWidth,h=canvas.clientHeight;
+    canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    var pad={l:52,r:16,t:16,b:44},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+    var Umax=24;
+    var Imax=24/R;
+    records.forEach(function(p){if(p.i>Imax)Imax=p.i;});
+    Imax=niceMax(Imax*1.05);
+    function X(u){return pad.l+u/Umax*pw;}
+    function Y(i){return pad.t+ph-i/Imax*ph;}
+    // сетка
+    ctx.font='12px "Segoe UI",Arial';ctx.fillStyle='#5b6b82';ctx.strokeStyle='#e3eaf5';ctx.lineWidth=1;
+    ctx.textAlign='center';
+    for(var u=0;u<=Umax;u+=4){
+      ctx.beginPath();ctx.moveTo(X(u),pad.t);ctx.lineTo(X(u),pad.t+ph);ctx.stroke();
+      ctx.fillText(u,X(u),pad.t+ph+16);
+    }
+    ctx.textAlign='right';
+    for(var j=0;j<=5;j++){
+      var iv=Imax*j/5;
+      ctx.beginPath();ctx.moveTo(pad.l,Y(iv));ctx.lineTo(pad.l+pw,Y(iv));ctx.stroke();
+      ctx.fillText(iv<1?iv.toFixed(2):iv.toFixed(1),pad.l-6,Y(iv)+4);
+    }
+    // оси
+    ctx.strokeStyle='#12335e';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+ph);ctx.lineTo(pad.l+pw,pad.t+ph);ctx.stroke();
+    ctx.fillStyle='#12335e';ctx.font='bold 13px "Segoe UI",Arial';
+    ctx.textAlign='center';ctx.fillText('U, В',pad.l+pw/2,h-6);
+    ctx.save();ctx.translate(14,pad.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('I, А',0,0);ctx.restore();
+    // теоретическая линия
+    ctx.strokeStyle='#1f6feb';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(Umax),Y(Umax/R));ctx.stroke();
+    // записанные точки
+    if(records.length){
+      var sorted=records.slice().sort(function(a,b){return a.u-b.u;});
+      ctx.fillStyle='#16a34a';
+      sorted.forEach(function(p){
+        ctx.beginPath();ctx.arc(X(p.u),Y(p.i),5,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+      });
+    }
+    // текущая точка
+    ctx.fillStyle='#f5b942';ctx.strokeStyle='#b9770e';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(X(U),Y(I),8,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.setLineDash([4,4]);ctx.strokeStyle='#b9770e';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(X(U),Y(I));ctx.lineTo(X(U),pad.t+ph);ctx.moveTo(X(U),Y(I));ctx.lineTo(pad.l,Y(I));ctx.stroke();ctx.setLineDash([]);
+  }
+  window.addEventListener('resize',drawChart);
+
+  /* Таблица */
+  function renderTable(){
+    var tb=document.getElementById('tbody');tb.innerHTML='';
+    records.forEach(function(p,idx){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(idx+1)+'</td><td>'+f1(p.u)+'</td><td>'+p.r+'</td><td>'+f3(p.i)+'</td>';
+      tb.appendChild(tr);
+    });
+    document.getElementById('emptyMsg').style.display=records.length?'none':'block';
+    var wrap=document.querySelector('.tbl-wrap');wrap.scrollTop=wrap.scrollHeight;
+  }
+
+  uR.addEventListener('input',update);
+  rR.addEventListener('input',update);
+
+  document.getElementById('btnRecord').addEventListener('click',function(){
+    records.push({u:U,r:R,i:I});renderTable();drawChart();
+  });
+  document.getElementById('btnClear').addEventListener('click',function(){
+    records=[];renderTable();drawChart();
+  });
+  document.getElementById('btnReset').addEventListener('click',function(){
+    stopAuto();uR.value=12;rR.value=10;update();
+  });
+
+  /* Автотәжірибе: U 0 → 24 */
+  var autoTimer=null,btnAuto=document.getElementById('btnAuto');
+  function stopAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null;}btnAuto.textContent='▶ Автотәжірибе';}
+  btnAuto.addEventListener('click',function(){
+    if(autoTimer){stopAuto();return;}
+    records=[];renderTable();
+    uR.value=0;update();
+    btnAuto.textContent='■ Тоқтату';
+    autoTimer=setInterval(function(){
+      records.push({u:parseFloat(uR.value),r:R,i:parseFloat(uR.value)/R});
+      renderTable();
+      var next=parseFloat(uR.value)+4;
+      if(next>24){stopAuto();update();return;}
+      uR.value=next;update();
+    },700);
+  });
+
+  update();renderTable();
+
+  /* ---------- Тест ---------- */
+  var Q=[
+    {q:'Тізбек бөлігі үшін Ом заңының дұрыс формуласы қайсы?',o:['I = U · R','I = U / R','I = R / U','U = I / R'],a:1,e:'Ток күші кернеуге тура, кедергіге кері пропорционал: I = U / R.'},
+    {q:'U = 12 В және R = 4 Ом болса, ток күші неге тең?',o:['48 А','8 А','3 А','0,33 А'],a:2,e:'I = U / R = 12 / 4 = 3 А.'},
+    {q:'Кернеудің өлшем бірлігі қандай?',o:['Ампер','Ом','Ватт','Вольт'],a:3,e:'Кернеу вольтпен (В) өлшенеді. Ампер — ток күші, Ом — кедергі, Ватт — қуат бірлігі.'},
+    {q:'Кернеу тұрақты болғанда, кедергіні арттырсақ ток күші қалай өзгереді?',o:['Артады','Кемиді','Өзгермейді','Нөлге айналады'],a:1,e:'I = U / R: кедергі өссе, ток күші кемиді.'},
+    {q:'Амперметр электр тізбегіне қалай жалғанады?',o:['Тізбектей','Параллель','Тек батареяға қарсы','Кез келген тәсілмен'],a:0,e:'Амперметр ток күшін өлшейтіндіктен, тізбекке тізбектей қосылады.'}
+  ];
+  var cur=0,score=0,answered=false;
+  var elNum=document.getElementById('qNum'),elScore=document.getElementById('qScore'),elText=document.getElementById('qText'),
+      elOpts=document.getElementById('qOpts'),elExp=document.getElementById('qExp'),btnNext=document.getElementById('btnNext'),
+      bar=document.getElementById('bar'),box=document.getElementById('quizBox'),res=document.getElementById('result');
+
+  function showQ(){
+    var d=Q[cur];answered=false;
+    elNum.textContent=(cur+1)+' / '+Q.length+' сұрақ';
+    elScore.textContent='Ұпай: '+score;
+    bar.style.width=(cur/Q.length*100)+'%';
+    elText.textContent=d.q;elExp.style.display='none';elOpts.innerHTML='';
+    btnNext.disabled=true;btnNext.textContent=cur===Q.length-1?'Нәтижені көру ✓':'Келесі →';
+    d.o.forEach(function(t,i){
+      var b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+') '+t;
+      b.addEventListener('click',function(){choose(i);});
+      elOpts.appendChild(b);
+    });
+  }
+  function choose(i){
+    if(answered)return;answered=true;
+    var d=Q[cur],btns=elOpts.querySelectorAll('.opt');
+    btns.forEach(function(b,k){
+      b.disabled=true;
+      if(k===d.a)b.classList.add('correct');
+      else if(k===i)b.classList.add('wrong');
+    });
+    if(i===d.a)score++;
+    elScore.textContent='Ұпай: '+score;
+    elExp.innerHTML=(i===d.a?'✅ <b>Дұрыс!</b> ':'❌ <b>Қате.</b> ')+d.e;
+    elExp.style.display='block';btnNext.disabled=false;
+  }
+  btnNext.addEventListener('click',function(){
+    if(!answered)return;
+    cur++;
+    if(cur>=Q.length)finish();else showQ();
+  });
+  function finish(){
+    bar.style.width='100%';box.style.display='none';res.style.display='block';
+    document.getElementById('finalScore').textContent=score+' / '+Q.length;
+    var msg,st;
+    if(score===5){msg='Тамаша! Сіз Ом заңын өте жақсы меңгергенсіз!';st='🏆⭐⭐⭐';}
+    else if(score>=4){msg='Жақсы нәтиже! Аздап қайталау жеткілікті.';st='⭐⭐';}
+    else if(score>=3){msg='Орташа нәтиже. Теорияны қайта қарап шығыңыз.';st='⭐';}
+    else{msg='Теория бөлімін оқып, зертханада тәжірибе жасап көріңіз.';st='📚';}
+    document.getElementById('finalMsg').textContent=msg;
+    document.getElementById('stars').textContent=st;
+  }
+  document.getElementById('btnRestart').addEventListener('click',function(){
+    cur=0;score=0;res.style.display='none';box.style.display='block';showQ();
+  });
+  showQ();
+})();
+</script>
+</body>
+</html>
